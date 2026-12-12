@@ -18,7 +18,10 @@ const TRIP_HEADERS = [
   'TripID', 'Token', 'CreatedAt', 'VehicleNo', 'DriverName', 'DriverMobile',
   'PartyName', 'PartyMobile', 'LoadingLocation', 'DeliveryLocation', 'Material',
   'Freight', 'Remarks', 'Status', 'TrackingState', 'LastLat', 'LastLng',
-  'LastAcc', 'LastTime', 'StartedAt', 'DeliveredAt', 'DeviceId', 'CreatedBy'
+  'LastAcc', 'LastTime', 'StartedAt', 'DeliveredAt', 'DeviceId', 'CreatedBy',
+  // --- naye columns (ETA / auto-arrival / alerts) ---
+  'LoadingLink', 'DeliveryLink', 'DestLat', 'DestLng', 'DestSource',
+  'LastSpeed', 'AnchorLat', 'AnchorLng', 'StillSince', 'ArrivedAt'
 ];
 const LOC_HEADERS = ['TripID', 'DeviceTime', 'ServerTime', 'Lat', 'Lng', 'Accuracy', 'SpeedKmh'];
 const STATUSES = ['Loading', 'In Transit', 'Delivered'];
@@ -27,8 +30,35 @@ const MAX_POINTS_PER_POST = 60;
 const MAX_HISTORY_POINTS = 4000;
 const DATE_FMT = 'dd-mmm-yyyy hh:mm:ss';
 
+// Auto-arrival: gaadi manzil ke itne meter ke andar aaye to "pahunch gayi" mark hoti hai.
+// Exact Google Maps link ho to ARRIVE_RADIUS_M, sirf shehar ka naam ho to ARRIVE_RADIUS_CITY_M.
+const ARRIVE_RADIUS_M = 500;
+const ARRIVE_RADIUS_CITY_M = 3000;
+// Itne meter se zyada na hile to gaadi "ek hi jagah ruki" maani jati hai (halt alert ke liye)
+const STILL_RADIUS_M = 150;
+
+// Column positions sheet ki asli header row se aate hain (initCols_), isliye purani sheet bhi chalti hai.
+let HDR = TRIP_HEADERS.slice();
 const C = {};
-TRIP_HEADERS.forEach(function (h, i) { C[h] = i + 1; });
+HDR.forEach(function (h, i) { C[h] = i + 1; });
+
+// Sheet ki header row padhta hai, jo naye column missing hain unhe end me jodta hai, aur C / HDR taiyar karta hai.
+function initCols_() {
+  const sh = tripsSheet_();
+  const lastCol = Math.max(1, sh.getLastColumn());
+  let head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  while (head.length && !head[head.length - 1]) head.pop();
+  const missing = TRIP_HEADERS.filter(function (h) { return head.indexOf(h) < 0; });
+  if (missing.length) {
+    const need = head.length + missing.length;
+    if (sh.getMaxColumns() < need) sh.insertColumnsAfter(sh.getMaxColumns(), need - sh.getMaxColumns());
+    sh.getRange(1, head.length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+    head = head.concat(missing);
+  }
+  HDR = head;
+  Object.keys(C).forEach(function (k) { delete C[k]; });
+  HDR.forEach(function (h, i) { if (h) C[h] = i + 1; });
+}
 
 /* ------------------------------------------------------------------ */
 /*  ONE-TIME SETUP  (Apps Script editor mein ek baar Run karein)       */
@@ -38,17 +68,14 @@ function setup() {
   const t = getOrCreateSheet_(ss, SHEET_TRIPS, TRIP_HEADERS);
   const l = getOrCreateSheet_(ss, SHEET_LOC, LOC_HEADERS);
 
-  if (t.getMaxColumns() < TRIP_HEADERS.length) {
-    t.insertColumnsAfter(t.getMaxColumns(), TRIP_HEADERS.length - t.getMaxColumns());
-  }
-  // purani sheet mein naye columns (DeviceId, CreatedBy) ke header jod do
-  t.getRange(1, 1, 1, TRIP_HEADERS.length).setValues([TRIP_HEADERS]).setFontWeight('bold');
+  // purani sheet mein jo naye columns nahi hain (DestLat, ArrivedAt...) unke header end me jod deta hai
+  initCols_();
 
   const tRows = Math.max(1, t.getMaxRows() - 1);
   ['TripID', 'Token', 'VehicleNo', 'DriverMobile', 'PartyMobile', 'DeviceId'].forEach(function (h) {
     t.getRange(2, C[h], tRows, 1).setNumberFormat('@');
   });
-  ['CreatedAt', 'LastTime', 'StartedAt', 'DeliveredAt'].forEach(function (h) {
+  ['CreatedAt', 'LastTime', 'StartedAt', 'DeliveredAt', 'StillSince', 'ArrivedAt'].forEach(function (h) {
     t.getRange(2, C[h], tRows, 1).setNumberFormat(DATE_FMT);
   });
   const lRows = Math.max(1, l.getMaxRows() - 1);
@@ -90,6 +117,7 @@ function doPost(e) {
     const req = JSON.parse(raw);
     const handler = ROUTES[req.action];
     if (!handler) return json_({ ok: false, error: 'UNKNOWN_ACTION' });
+    if (req.action !== 'login') initCols_();
     return json_(handler(req));
   } catch (err) {
     console.error(err && err.stack ? err.stack : err);
@@ -114,6 +142,8 @@ const ROUTES = {
   listTrips: admin_(listTrips_),
   setStatus: admin_(setStatus_),
   getHistory: admin_(getHistory_),
+  getFleetHistory: admin_(getFleetHistory_),
+  updateTrip: admin_(updateTrip_),
   regenerateToken: admin_(regenerateToken_)
 };
 
@@ -204,7 +234,7 @@ function locSheet_() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByNa
 
 function rowToTrip_(row) {
   const o = {};
-  TRIP_HEADERS.forEach(function (h, i) { o[h] = row[i]; });
+  HDR.forEach(function (h, i) { if (h) o[h] = row[i]; });
   return o;
 }
 
@@ -236,7 +266,7 @@ function findRowById_(id) {
 }
 
 function readTrip_(rowNum) {
-  return rowToTrip_(tripsSheet_().getRange(rowNum, 1, 1, TRIP_HEADERS.length).getValues()[0]);
+  return rowToTrip_(tripsSheet_().getRange(rowNum, 1, 1, HDR.length).getValues()[0]);
 }
 
 function adminTrip_(t) {
@@ -249,7 +279,10 @@ function adminTrip_(t) {
     status: t.Status, trackingState: t.TrackingState,
     lastLat: num_(t.LastLat), lastLng: num_(t.LastLng), lastAcc: num_(t.LastAcc),
     lastTime: ms_(t.LastTime), startedAt: ms_(t.StartedAt), deliveredAt: ms_(t.DeliveredAt),
-    deviceBound: !!t.DeviceId, createdBy: t.CreatedBy || ''
+    deviceBound: !!t.DeviceId, createdBy: t.CreatedBy || '',
+    loadingLink: t.LoadingLink || '', deliveryLink: t.DeliveryLink || '',
+    destLat: num_(t.DestLat), destLng: num_(t.DestLng), destSource: String(t.DestSource || ''),
+    lastSpeed: num_(t.LastSpeed), stillSince: ms_(t.StillSince), arrivedAt: ms_(t.ArrivedAt)
   };
 }
 
@@ -280,6 +313,80 @@ function newToken_() {
   return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40);
 }
 
+function cleanUrl_(s) {
+  s = String(s || '').trim().slice(0, 600);
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+
+// Do points ke beech seedhi doori (meter)
+function distM_(lat1, lng1, lat2, lng2) {
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Manzil (delivery) ke coordinates: Google Maps link se, warna shehar ke naam se */
+/* ------------------------------------------------------------------ */
+function parseLatLng_(s) {
+  s = String(s || '');
+  try { s = decodeURIComponent(s); } catch (e) { }
+  const m = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/) ||
+    s.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/) ||
+    s.match(/[?&](?:q|ll|query|destination|daddr)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/i);
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]);
+  return (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0))
+    ? { lat: lat, lng: lng } : null;
+}
+
+// Sirf Google ke hosts par jaate hain (koi bhi random link fetch nahi hota)
+function isMapsHost_(url) {
+  const m = String(url).match(/^https?:\/\/([^\/?#:]+)/i);
+  return !!m && /(^|\.)(google\.com|google\.co\.in|goo\.gl|g\.co)$/.test(m[1].toLowerCase());
+}
+
+function coordsFromLink_(link) {
+  let url = cleanUrl_(link);
+  for (let i = 0; url && i < 5; i++) {
+    const p = parseLatLng_(url);
+    if (p) return p;
+    if (!isMapsHost_(url)) return null;
+    let res;
+    try { res = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true }); }
+    catch (e) { return null; }
+    const code = res.getResponseCode();
+    const h = res.getHeaders();
+    const loc = h['Location'] || h['location'];
+    if (code >= 300 && code < 400 && loc) { url = cleanUrl_(loc); continue; }
+    return parseLatLng_(res.getContentText().slice(0, 300000));
+  }
+  return null;
+}
+
+function geocodeText_(text) {
+  const q = String(text || '').trim();
+  if (q.length < 3 || /^(pending|tbd|baad me|baad mein|na|n\/a)$/i.test(q)) return null;
+  try {
+    const r = Maps.newGeocoder().setRegion('in').geocode(q + ', India');
+    if (r && r.status === 'OK' && r.results && r.results.length) {
+      const l = r.results[0].geometry.location;
+      return { lat: l.lat, lng: l.lng };
+    }
+  } catch (e) { console.error(e); }
+  return null;
+}
+
+// -> { lat, lng, source: 'link' | 'city' } ya null
+function resolveDest_(link, text) {
+  const a = coordsFromLink_(link);
+  if (a) return { lat: a.lat, lng: a.lng, source: 'link' };
+  const b = geocodeText_(text);
+  return b ? { lat: b.lat, lng: b.lng, source: 'city' } : null;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Admin actions                                                      */
 /* ------------------------------------------------------------------ */
@@ -298,6 +405,8 @@ function createTrip_(req) {
   if (!driverMobile) {
     return { ok: false, error: 'VALIDATION', message: 'Driver mobile number sahi nahi hai.' };
   }
+  const loadingLink = cleanUrl_(t.loadingLink), deliveryLink = cleanUrl_(t.deliveryLink);
+  const dest = resolveDest_(deliveryLink, delivery);   // lock se bahar: network call hai
   let partyMobile = '';
   if (String(t.partyMobile || '').trim()) {
     partyMobile = normPhone_(t.partyMobile);
@@ -321,9 +430,12 @@ function createTrip_(req) {
       Material: clean_(t.material, 120), Freight: clean_(t.freight, 40),
       Remarks: clean_(t.remarks, 300), Status: 'Loading', TrackingState: 'Not started',
       LastLat: '', LastLng: '', LastAcc: '', LastTime: '', StartedAt: '', DeliveredAt: '',
-      DeviceId: '', CreatedBy: req.adminUser || ''
+      DeviceId: '', CreatedBy: req.adminUser || '',
+      LoadingLink: loadingLink, DeliveryLink: deliveryLink,
+      DestLat: dest ? dest.lat : '', DestLng: dest ? dest.lng : '', DestSource: dest ? dest.source : '',
+      LastSpeed: '', AnchorLat: '', AnchorLng: '', StillSince: '', ArrivedAt: ''
     };
-    sh.appendRow(TRIP_HEADERS.map(function (h) { return obj[h]; }));
+    sh.appendRow(HDR.map(function (h) { return obj[h] === undefined ? '' : obj[h]; }));
     return { ok: true, trip: adminTrip_(obj) };
   } finally {
     lock.releaseLock();
@@ -334,7 +446,7 @@ function listTrips_() {
   const sh = tripsSheet_();
   const last = sh.getLastRow();
   if (last < 2) return { ok: true, trips: [] };
-  const vals = sh.getRange(2, 1, last - 1, TRIP_HEADERS.length).getValues();
+  const vals = sh.getRange(2, 1, last - 1, HDR.length).getValues();
   const trips = vals.map(function (r) { return adminTrip_(rowToTrip_(r)); })
     .filter(function (t) { return t.tripId; })
     .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
@@ -413,6 +525,62 @@ function resetDevice_(req) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Delivery city / Google Maps link badalna. Naya manzil milte hi ETA aur auto-arrival naye point par chalte hain.
+function updateTrip_(req) {
+  const delivery = clean_(req.deliveryLocation, 150);
+  if (!delivery) return { ok: false, error: 'VALIDATION', message: 'Delivery location khali nahi ho sakti.' };
+  const link = cleanUrl_(req.deliveryLink);
+  const dest = resolveDest_(link, delivery);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const row = findRowById_(req.tripId);
+    if (!row) return { ok: false, error: 'NOT_FOUND' };
+    const sh = tripsSheet_();
+    sh.getRange(row, C.DeliveryLocation).setValue(delivery);
+    sh.getRange(row, C.DeliveryLink).setValue(link);
+    sh.getRange(row, C.DestLat).setValue(dest ? dest.lat : '');
+    sh.getRange(row, C.DestLng).setValue(dest ? dest.lng : '');
+    sh.getRange(row, C.DestSource).setValue(dest ? dest.source : '');
+    sh.getRange(row, C.ArrivedAt).clearContent();
+    return { ok: true, trip: adminTrip_(readTrip_(row)) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Sabhi gaadiyon ka route ek hi call me (Locations sheet sirf ek baar padhi jaati hai)
+function getFleetHistory_(req) {
+  const want = {};
+  (Array.isArray(req.tripIds) ? req.tripIds : []).slice(0, 100).forEach(function (id) {
+    id = String(id);
+    if (/^[A-Za-z0-9\-]{3,40}$/.test(id)) want[id] = [];
+  });
+  const since = Number(req.since) || 0;
+  const ls = locSheet_();
+  const last = ls.getLastRow();
+  if (last >= 2 && Object.keys(want).length) {
+    const v = ls.getRange(2, 1, last - 1, 7).getValues();
+    for (let i = 0; i < v.length; i++) {
+      const id = String(v[i][0]);
+      if (!want[id]) continue;
+      const t = ms_(v[i][1]);
+      if (t !== null && t >= since) want[id].push([t, Number(v[i][3]), Number(v[i][4]), num_(v[i][5]), num_(v[i][6])]);
+    }
+  }
+  const PER_TRIP = 1500;
+  const trips = Object.keys(want).map(function (id) {
+    let pts = want[id].sort(function (a, b) { return a[0] - b[0]; });
+    if (pts.length > PER_TRIP) {
+      const step = Math.ceil(pts.length / PER_TRIP), lastPt = pts[pts.length - 1];
+      pts = pts.filter(function (_, i) { return i % step === 0; });
+      if (pts[pts.length - 1] !== lastPt) pts.push(lastPt);
+    }
+    return { tripId: id, points: pts };
+  });
+  return { ok: true, trips: trips };
 }
 
 function getHistory_(req) {
@@ -514,16 +682,41 @@ function postLocations_(req) {
     const newest = pts[pts.length - 1];
     const prevTime = ms_(trip.LastTime);
     const status = trip.Status === 'Loading' ? 'In Transit' : trip.Status;
+    const o = Object.assign({}, trip, { Status: status, TrackingState: 'Active' });
+
     if (prevTime === null || newest.ts >= prevTime) {
-      sh.getRange(row, C.Status, 1, 6).setValues([[
-        status, 'Active', newest.lat, newest.lng, newest.acc, new Date(newest.ts)
-      ]]);
-    } else {
-      sh.getRange(row, C.Status, 1, 2).setValues([[status, 'Active']]);
+      // speed: phone ne di ho to wahi, warna pichhli position se nikalte hain
+      let spd = newest.speed;
+      const pLat = num_(trip.LastLat), pLng = num_(trip.LastLng);
+      if (spd === '' && pLat !== null && pLng !== null && prevTime !== null) {
+        const dt = (newest.ts - prevTime) / 1000;
+        if (dt >= 10 && dt <= 600) spd = Math.min(150, Math.round(distM_(pLat, pLng, newest.lat, newest.lng) / dt * 3.6 * 10) / 10);
+      }
+      o.LastLat = newest.lat; o.LastLng = newest.lng; o.LastAcc = newest.acc;
+      o.LastTime = new Date(newest.ts); o.LastSpeed = spd;
+
+      // "ek hi jagah kab se ruki hai": anchor se STILL_RADIUS_M se zyada hile tabhi naya anchor
+      const aLat = num_(trip.AnchorLat), aLng = num_(trip.AnchorLng);
+      const moved = aLat === null || aLng === null ||
+        distM_(aLat, aLng, newest.lat, newest.lng) > Math.max(STILL_RADIUS_M, (Number(newest.acc) || 0) * 1.5);
+      if (moved) { o.AnchorLat = newest.lat; o.AnchorLng = newest.lng; o.StillSince = new Date(newest.ts); }
+
+      // auto-arrival: manzil ke radius me aate hi ArrivedAt; door chale jaane par hata dete hain
+      const dLat = num_(trip.DestLat), dLng = num_(trip.DestLng);
+      if (dLat !== null && dLng !== null) {
+        const radius = String(trip.DestSource) === 'city' ? ARRIVE_RADIUS_CITY_M : ARRIVE_RADIUS_M;
+        const d = distM_(newest.lat, newest.lng, dLat, dLng);
+        const accOk = newest.acc === '' || newest.acc <= 150;
+        if (d <= radius && accOk && !trip.ArrivedAt) o.ArrivedAt = new Date(newest.ts);
+        else if (d > radius * 3 && trip.ArrivedAt) o.ArrivedAt = '';
+      }
     }
-    if (!trip.StartedAt) sh.getRange(row, C.StartedAt).setValue(new Date(now));
-    if (!bound) sh.getRange(row, C.DeviceId).setValue(dev);
-    const pub = publicTrip_(Object.assign({}, trip, { Status: status, TrackingState: 'Active' }));
+    if (!trip.StartedAt) o.StartedAt = new Date(now);
+    if (!bound) o.DeviceId = dev;
+    sh.getRange(row, 1, 1, HDR.length).setValues([HDR.map(function (h) {
+      return (!h || o[h] === undefined || o[h] === null) ? '' : o[h];
+    })]);
+    const pub = publicTrip_(o);
     return { ok: true, saved: pts.length, serverTime: now, trip: pub };
   } finally {
     lock.releaseLock();

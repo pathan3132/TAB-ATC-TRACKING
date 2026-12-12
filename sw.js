@@ -2,9 +2,9 @@
  * Strategy: network-first (hamesha naya page), network na ho to cache se.
  * API calls (Apps Script) kabhi cache nahi hoti, kyunki wo doosre domain par hain.
  * Naya version deploy karne par CACHE naam badal dein. */
-const CACHE = 'atc-v3';
+const CACHE = 'atc-v7';
 const SHELL = [
-  'track.html', 'admin.html', 'index.html', 'style.css', 'common.js', 'config.js',
+  'track.html', 'admin.html', 'index.html', 'style.css', 'admin-theme.css', 'common.js', 'config.js',
   'manifest.json', 'manifest-admin.json',
   'icons/atc-logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];

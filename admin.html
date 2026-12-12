@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0e2a47">
+<meta name="theme-color" content="#0b2a55">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ATC Admin">
@@ -14,9 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<meta name="theme-color" content="#0b1f3a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
 <link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="admin-theme.css?v=5">
 <style>
 /* ================= MAP DESIGN v4 ================= */
 :root {
@@ -40,31 +41,47 @@
 
 /* ---------- Vehicle marker (live) ---------- */
 .vm-wrap { background: none !important; border: 0 !important; }
-.vm { position: relative; width: 40px; height: 40px; --c: var(--c-live); }
+.vm { position: relative; width: 44px; height: 44px; --c: var(--c-live); }
 .vm.run { --c: var(--c-run); } .vm.park { --c: var(--c-park); }
 .vm.live { --c: var(--c-live); } .vm.stale { --c: var(--c-stale); } .vm.off { --c: var(--c-off); }
 .vm-circle {
-  position: absolute; inset: 0; border-radius: 50%; background: var(--c); color: var(--c);
-  border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.4);
-  display: grid; place-items: center; z-index: 2;
+  position: absolute; inset: 3px; border-radius: 50%; color: var(--c);
+  background: var(--c) linear-gradient(160deg, rgba(255,255,255,.3), rgba(0,0,0,.14));
+  border: 3px solid #fff; box-shadow: 0 4px 12px rgba(15,23,42,.42), 0 0 0 1px rgba(15,23,42,.08);
+  display: grid; place-items: center; z-index: 2; transition: box-shadow .2s;
 }
 .vm-circle svg { width: 22px; height: 22px; }
 .vm.run .vm-pulse, .vm.live .vm-pulse {
-  position: absolute; inset: 0; border-radius: 50%; background: var(--c); opacity: .5; z-index: 1;
-  animation: vmPulse 2s ease-out infinite;
+  position: absolute; inset: 3px; border-radius: 50%; background: var(--c); opacity: .5; z-index: 1;
+  animation: vmPulse 2.2s ease-out infinite;
 }
-@keyframes vmPulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes vmPulse { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(2.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vm-pulse { animation: none !important; } }
+/* chalti gaadi: kis taraf ja rahi hai (heading arrow) */
+.vm-dir { position: absolute; inset: -7px; z-index: 3; pointer-events: none; transform: rotate(var(--h, 0deg)); }
+.vm-dir::before {
+  content: ""; position: absolute; left: 50%; top: 0; margin-left: -7px; width: 0; height: 0;
+  border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 11px solid var(--c);
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35));
+}
 .vm-plate {
-  position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  position: absolute; top: 49px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap;
   background: #ffd23f; color: #111; border: 2px solid #111; border-radius: 5px;
   font-weight: 900; font-size: 11px; letter-spacing: .05em; padding: 0 6px; line-height: 17px;
   box-shadow: 0 2px 6px rgba(0,0,0,.35);
 }
 .vm-tag {
-  position: absolute; top: -9px; right: -12px; z-index: 4; background: #fff; color: var(--c);
-  border: 2px solid var(--c); border-radius: 999px; font-size: 11px; font-weight: 800; padding: 0 5px; line-height: 15px;
+  position: absolute; top: -8px; right: -13px; z-index: 4; background: #fff; color: var(--c);
+  border: 2px solid var(--c); border-radius: 999px; font-size: 11px; font-weight: 800; padding: 0 6px; line-height: 15px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
 }
+.vm-spd {
+  position: absolute; top: 71px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  background: #0b2a55; color: #fff; border: 2px solid #fff; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; padding: 0 8px; line-height: 15px; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.vm.sel .vm-circle { box-shadow: 0 0 0 5px rgba(242,106,0,.5), 0 4px 14px rgba(15,23,42,.5); }
+.vm.sel .vm-plate { outline: 2px solid #f26a00; outline-offset: 1px; }
 
 /* ---------- Live list ---------- */
 .live-list { background: #f3f5f6; padding: 8px; }
@@ -292,185 +309,6 @@
   .leaflet-popup-content { max-width: 68vw; }
 }
 </style>
-<style id="theme-v6">
-/* ============ ATC CONTROL TOWER THEME v6 ============ */
-:root { --navy:#0b1f3a; --amber:#ffb300; --paper:#eef2f7; --radius:12px; --line:#e1e8ef;
-  --sh:0 1px 2px rgba(11,31,58,.06),0 8px 24px rgba(11,31,58,.07); --sh2:0 2px 4px rgba(11,31,58,.08),0 18px 44px rgba(11,31,58,.14);
-  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif; }
-* { scrollbar-width: thin; }
-body { background: radial-gradient(900px 420px at 100% -5%, #dfe9f6 0, transparent 60%), var(--paper); letter-spacing: -.005em; }
-h1,h2,h3 { letter-spacing: -.02em; }
-.btn { border-radius: 12px; transition: transform .12s, box-shadow .12s, filter .12s; }
-.btn:active { transform: scale(.97); }
-.btn.primary { background: linear-gradient(135deg,#0e2a47,#1c4f82); border: 0; box-shadow: 0 6px 16px rgba(14,42,71,.28); }
-.btn.primary:hover { filter: brightness(1.12); }
-.btn.amber { background: linear-gradient(135deg,#ffc83d,#ffb300); box-shadow: 0 6px 16px rgba(255,179,0,.35); }
-input, select, textarea { border: 1.5px solid #dbe3ea; border-radius: 12px; padding: 11px 12px; transition: border-color .15s, box-shadow .15s; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 4px rgba(255,179,0,.22); }
-label { font-size: .82rem; color: var(--ink-soft); letter-spacing: .01em; }
-.panel { border: 0; border-radius: 18px; box-shadow: var(--sh); }
-.badge, .chip { letter-spacing: .01em; }
-section:not([hidden]) { animation: fadein .3s ease; }
-@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { section:not([hidden]) { animation: none; } .live-side { transition: none !important; } }
-
-/* login */
-.center-wrap { position: relative; overflow: hidden; background: radial-gradient(1100px 560px at 85% -10%,#235a93 0,transparent 60%), radial-gradient(800px 480px at -10% 110%,#16406b 0,transparent 55%), #0b1f3a; }
-.center-wrap::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px); background-size: 44px 44px; -webkit-mask-image: radial-gradient(circle at 50% 40%,#000,transparent 72%); mask-image: radial-gradient(circle at 50% 40%,#000,transparent 72%); }
-.login-card { position: relative; max-width: 400px; border: 0; border-radius: 24px; padding: 32px 26px 24px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-.login-card::before { content: ""; position: absolute; top: 0; left: 28px; right: 28px; height: 5px; border-radius: 0 0 8px 8px; background: var(--amber); }
-
-/* stat cards */
-.stats { gap: 14px; margin-bottom: 14px; }
-.stat.panel { position: relative; overflow: hidden; padding: 16px 18px 16px 22px; }
-.stat.panel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--navy); }
-.stat.panel:nth-child(2)::before { background: var(--live); } .stat.panel:nth-child(3)::before { background: var(--amber); }
-.stat.panel:nth-child(4)::before { background: var(--stale); } .stat.panel:nth-child(5)::before { background: var(--danger); }
-.stat .v { font-size: 1.8rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
-.stat .k { text-transform: uppercase; letter-spacing: .07em; font-size: .68rem; font-weight: 700; margin-top: 2px; }
-
-/* live list + maps */
-.live-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.live-side input { margin: 0; padding: 13px 16px; border-radius: 14px; box-shadow: var(--sh); border-color: transparent; background: #fff; }
-.live-list { flex: 1; min-height: 0; background: transparent; box-shadow: none; padding: 2px; }
-.live-item { background: #fff; margin: 0 0 8px; padding: 13px 14px; border: 1px solid var(--line); border-left-width: 5px; border-radius: 14px; box-shadow: 0 1px 2px rgba(11,31,58,.04); transition: transform .12s, box-shadow .12s; }
-.live-item:hover { background: #fff; transform: translateY(-1px); box-shadow: var(--sh); }
-.map-box { border-radius: 18px; box-shadow: var(--sh2); overflow: hidden; background: #dfe6ee; }
-#liveMap, #histMap, #fleetMap { border-radius: 0; }
-.map-tools .btn { background: rgba(255,255,255,.93); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 0; border-radius: 999px; box-shadow: 0 4px 14px rgba(11,31,58,.22); }
-.legend { background: rgba(255,255,255,.93); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 0; border-radius: 14px; box-shadow: 0 4px 14px rgba(11,31,58,.2); }
-.leaflet-bar { border: 0 !important; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(11,31,58,.22) !important; }
-.leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: 0 14px 40px rgba(11,31,58,.3); }
-.veh-pin .lbl { border-radius: 6px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
-
-/* tables */
-.panel .table-wrap { border-radius: 18px; }
-th { background: #f5f8fb; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; padding: 12px 14px; }
-td { padding: 14px; } tbody tr:hover td { background: #fafcff; }
-.sheet-handle { display: none; }
-
-/* desktop: left sidebar */
-@media (min-width: 901px) {
-  .topbar { position: fixed; left: 0; top: 0; bottom: 0; width: 248px; z-index: 1300; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 16px; padding: 22px 14px; border: 0; background: linear-gradient(180deg,#0b1f3a,#0f2d50 65%,#143a66); box-shadow: 4px 0 24px rgba(11,31,58,.18); }
-  .brand { font-size: .98rem; line-height: 1.3; margin: 0; padding: 2px 8px 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
-  .tabs { flex-direction: column; flex: 0 0 auto; gap: 4px; }
-  .tab-btn { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 12px; color: #b8c7d9; font-size: .93rem; transition: background .15s, color .15s; }
-  .tab-btn::before { width: 24px; text-align: center; font-size: 1.15rem; }
-  .tab-btn[data-tab=live]::before { content: "🗺️"; } .tab-btn[data-tab=fleet]::before { content: "🛣️"; } .tab-btn[data-tab=trips]::before { content: "📋"; }
-  .tab-btn[data-tab=new]::before { content: "➕"; } .tab-btn[data-tab=history]::before { content: "📈"; }
-  .tab-btn:hover { background: rgba(255,255,255,.07); color: #fff; }
-  .tab-btn.active { background: rgba(255,179,0,.16); color: #fff; box-shadow: inset 3px 0 0 var(--amber); }
-  .topbar .right { margin-top: auto; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 6px 0; border-top: 1px solid rgba(255,255,255,.1); }
-  #whoami { font-size: .95rem; } #updatedAt { font-size: .74rem; color: #8fa3b8; }
-  .topbar .btn { width: 100%; background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }
-  .topbar .btn:hover { background: rgba(255,255,255,.14); }
-  main { margin-left: 248px; max-width: none; padding: 26px 32px 40px; }
-  #appView footer { margin-left: 248px; }
-  .live-grid { grid-template-columns: 370px 1fr; gap: 16px; height: calc(100vh - 200px); height: calc(100dvh - 200px); }
-  .fleet-grid { height: calc(100vh - 270px); height: calc(100dvh - 270px); }
-}
-@media (min-width: 901px) and (max-width: 1180px) {
-  .topbar { width: 84px; align-items: center; padding: 18px 10px; }
-  .brand { font-size: 0; padding: 2px 0 14px; justify-content: center; }
-  .tab-btn { font-size: 0; justify-content: center; padding: 13px 0; width: 56px; } .tab-btn::before { font-size: 1.3rem; }
-  #whoami, #updatedAt { display: none; } .topbar .btn { font-size: .68rem; padding: 8px 2px; }
-  main, #appView footer { margin-left: 84px; } main { padding: 22px 20px 40px; }
-  .live-grid { grid-template-columns: 300px 1fr; }
-}
-
-/* mobile: app feel */
-@media (max-width: 900px) {
-  body { background: var(--paper); }
-  .topbar { background: linear-gradient(135deg,#0b1f3a,#16406b); border: 0; box-shadow: 0 4px 18px rgba(11,31,58,.28); }
-  .brand { font-size: .92rem; } .topbar .btn { padding: 6px 10px; min-height: 36px; font-size: .8rem; }
-  main { padding: 12px 12px 112px; }
-  .bnav { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 4px; border: 0; border-radius: 22px; background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 34px rgba(11,31,58,.28); }
-  .bnav button { border-radius: 16px; padding: 7px 2px; } .bnav button.active { background: #fff1c7; box-shadow: none; color: var(--navy); }
-  .toast { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
-  .map-brand-watermark { display: none !important; }
-  #tab-live .stats, #tab-fleet .stats { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 4px; scroll-snap-type: x proximity; }
-  #tab-live .stat, #tab-fleet .stat { flex: 0 0 132px; scroll-snap-align: start; }
-  .stat .v { font-size: 1.4rem; }
-  #tab-live .live-grid { display: block; position: relative; height: calc(100vh - 262px) !important; height: calc(100dvh - 262px) !important; min-height: 420px; }
-  #tab-live .live-grid .map-box { position: absolute; inset: 0; height: 100% !important; min-height: 0; }
-  #tab-live .live-side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 700; height: 68%; padding: 0 12px 10px; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 34px rgba(11,31,58,.25); transform: translateY(calc(100% - 108px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); gap: 6px; }
-  #tab-live .live-side.up { transform: none; }
-  #tab-live .live-side input { box-shadow: none; background: #f1f5f9; }
-  #tab-live .live-list { overflow-y: auto; max-height: none; }
-  .sheet-handle { display: block; width: 100%; height: 28px; flex: none; border: 0; background: none; position: relative; cursor: pointer; }
-  .sheet-handle::after { content: ""; position: absolute; left: 50%; top: 11px; width: 46px; height: 5px; border-radius: 3px; background: #c6d1dc; transform: translateX(-50%); }
-  #tab-live .legend { bottom: 118px; left: 8px; right: auto; }
-  #tab-trips tr { border: 0; border-left: 5px solid var(--amber); box-shadow: var(--sh); border-radius: 14px; }
-  .fleet-list { border-radius: 18px; }
-}
-
-/* ===== TV / BADI SCREEN MODE ===== */
-.tvbar { display: none; }
-body.tv .topbar, body.tv .bnav, body.tv #appView footer { display: none !important; }
-body.tv main { margin: 0 !important; max-width: none; padding: 12px 16px !important; }
-body.tv .tvbar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(135deg,#0b1f3a,#16406b); color: #fff; border-bottom: 4px solid var(--amber); position: sticky; top: 0; z-index: 1300; }
-.tvbar b { font-size: 1.25rem; letter-spacing: .04em; }
-.tvbar .clock { font-size: 1.7rem; font-weight: 800; margin-left: auto; font-variant-numeric: tabular-nums; }
-.tvage { font-weight: 700; color: #7ee2a8; } .tvage.bad { color: #ff8a80; animation: tvblink 1s infinite; }
-@keyframes tvblink { 50% { opacity: .4; } }
-.tvbar label { display: flex; align-items: center; gap: 6px; color: #c9d3da; font-size: .85rem; margin: 0; }
-.tvbar input { width: auto; margin: 0; }
-.tvbar .btn { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.25); }
-body.tv .live-grid { grid-template-columns: 430px 1fr; height: calc(100vh - 200px); height: calc(100dvh - 200px); }
-body.tv .fleet-grid { height: calc(100vh - 260px); height: calc(100dvh - 260px); }
-body.tv .live-item { font-size: 1.05rem; padding: 14px 16px; }
-body.tv .stat .v { font-size: 2.3rem; }
-
-/* ===== TV extras: spotlight, ticker, promo ===== */
-body:not(.tv) .tvspot, body:not(.tv) .tvticker { display: none; }
-.tvspot { position: absolute; right: 14px; bottom: 14px; z-index: 600; display: grid; gap: 3px; min-width: 270px; max-width: 350px; padding: 14px 16px; border-radius: 16px; background: rgba(11,31,58,.93); color: #fff; border-left: 5px solid var(--amber); box-shadow: 0 12px 34px rgba(0,0,0,.4); font-size: .95rem; }
-.tvspot .pl { justify-self: start; background: #ffd23f; color: #111; border: 2px solid #111; border-radius: 6px; padding: 2px 12px; font-weight: 900; font-size: 1.4rem; letter-spacing: .08em; margin-bottom: 4px; }
-.tvspot small { color: #9fb3c8; }
-.tvticker { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1300; overflow: hidden; background: #0b1f3a; color: #fff; border-top: 3px solid var(--amber); padding: 9px 0; font-weight: 700; font-size: 1.05rem; }
-.tvticker .track { display: inline-flex; white-space: nowrap; animation: tvmarq linear infinite; }
-.tvticker .track span { padding-right: 90px; }
-@keyframes tvmarq { to { transform: translateX(-50%); } }
-.tvpromo { font-size: .8rem; color: #b9c8d8; border: 1px solid rgba(255,255,255,.22); padding: 3px 11px; border-radius: 999px; }
-.tvpromo b { font-size: inherit; letter-spacing: 0; color: var(--amber); }
-body.tv main { padding-bottom: 60px !important; }
-body.tv .live-grid { height: calc(100vh - 252px); height: calc(100dvh - 252px); }
-body.tv .fleet-grid { height: calc(100vh - 312px); height: calc(100dvh - 312px); }
-body.tv.idle, body.tv.idle * { cursor: none !important; }
-
-/* ===== TV TICKER v2: news-channel style, ATC + Tab Solution branding ===== */
-body.tv .tvticker { display: flex; align-items: stretch; height: 62px; padding: 0; background: linear-gradient(180deg,#112f55,#0b1f3a); border-top: 3px solid var(--amber); box-shadow: 0 -8px 26px rgba(0,0,0,.35); }
-.tk-l, .tk-r { position: relative; z-index: 2; display: flex; align-items: center; gap: 11px; flex: none; overflow: hidden; }
-.tk-l { padding: 0 38px 0 16px; background: linear-gradient(135deg,#ffc83d,#ff9100); color: #2b1d00; clip-path: polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%); }
-.tk-l img { width: 38px; height: 38px; border-radius: 9px; background: #fff; padding: 2px; }
-.tk-l b { display: block; font-size: 1.08rem; line-height: 1.1; letter-spacing: .05em; }
-.tk-l small { font-size: .6rem; letter-spacing: .24em; font-weight: 800; }
-.tk-live { width: 13px; height: 13px; border-radius: 50%; background: #d6141c; box-shadow: 0 0 0 0 rgba(214,20,28,.7); animation: tkpulse 1.4s infinite; }
-@keyframes tkpulse { 70% { box-shadow: 0 0 0 11px rgba(214,20,28,0); } 100% { box-shadow: 0 0 0 0 rgba(214,20,28,0); } }
-.tk-r { padding: 0 20px 0 40px; background: linear-gradient(135deg,#00b8d4,#0068c0); color: #fff; clip-path: polygon(20px 0,100% 0,100% 100%,0 100%); }
-.tk-r::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%); transform: translateX(-100%); animation: tkshine 5s infinite; }
-@keyframes tkshine { 60%, 100% { transform: translateX(100%); } }
-.tk-r small { font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
-.tk-r b { font-size: 1.15rem; letter-spacing: .03em; }
-.tk-r span { background: rgba(255,255,255,.2); padding: 4px 11px; border-radius: 999px; font-weight: 800; font-size: .85rem; white-space: nowrap; }
-.tk-m { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; margin: 0 -16px; -webkit-mask-image: linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent); mask-image: linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent); }
-.tvticker .track { display: inline-flex; align-items: center; white-space: nowrap; animation: tvmarq linear infinite; }
-.lane { display: inline-flex; align-items: center; gap: 16px; padding: 0 16px 0 60px; }
-.lane u { width: 9px; height: 9px; background: var(--amber); transform: rotate(45deg); opacity: .75; flex: none; }
-.tc { font-style: normal; font-weight: 800; font-size: 1.02rem; padding: 7px 16px; border-radius: 999px; border: 1px solid transparent; }
-.tc-run { background: #11382a; color: #7ee2a8; border-color: #1d7a50; }
-.tc-park { background: #1b2f4b; color: #a9cdff; border-color: #2f5688; }
-.tc-warn { background: #473608; color: #ffd166; border-color: #8a6a14; }
-.tc-lost { background: #4d1414; color: #ff9a92; border-color: #a02a24; animation: tvblink 1.2s infinite; }
-.tc-atc { background: linear-gradient(135deg,#ffc83d,#ff9100); color: #2b1d00; }
-.tc-tab { background: linear-gradient(135deg,#00b8d4,#0068c0); color: #fff; }
-body.tv main { padding-bottom: 78px !important; }
-body.tv .live-grid { height: calc(100vh - 270px); height: calc(100dvh - 270px); }
-body.tv .fleet-grid { height: calc(100vh - 330px); height: calc(100dvh - 330px); }
-
-/* ticker + map full screen */
-body.tv .map-box.tvfs { padding-bottom: 62px; }
-body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
-</style>
 </head>
 <body>
 
@@ -480,7 +318,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     <div style="text-align:center">
       <img src="icons/atc-logo.png" alt="ATC - All India Transport Company" width="170" height="161" style="max-width:60%;height:auto" onerror="this.onerror=null; this.src='https://atctransport.in/icons/atc-logo.png'">
     </div>
-    <div class="muted small" style="text-align:center;letter-spacing:.12em;margin-top:4px">MUNNA &amp; ASIF · ADMIN LOGIN</div>
+    <h1 class="login-title">Fleet control login</h1><p class="muted small login-sub">ATC Transport · Munna &amp; Asif</p>
     <label>Username
       <input type="text" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jaise: munna" required>
     </label>
@@ -500,18 +338,18 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   <header class="topbar">
     <span class="brand" style="display:flex;align-items:center;gap:8px">
       <img src="icons/atc-logo.png" alt="" width="30" height="30" style="border-radius:6px;background:#fff" onerror="this.onerror=null; this.src='https://atctransport.in/icons/atc-logo.png'">
-      ATC Transport · Fleet Control
+      ATC Fleet Control
     </span>
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="live">Live map</button>
-      <button class="tab-btn" data-tab="fleet">Sabhi routes</button>
-      <button class="tab-btn" data-tab="trips">Trips</button>
-      <button class="tab-btn" data-tab="new">New trip</button>
-      <button class="tab-btn" data-tab="history">Route history</button>
+      <button class="tab-btn active" data-tab="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Live map</span></button>
+      <button class="tab-btn" data-tab="fleet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg><span>Sabhi routes</span></button>
+      <button class="tab-btn" data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg><span>Trips</span></button>
+      <button class="tab-btn" data-tab="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New trip</span></button>
+      <button class="tab-btn" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Route history</span></button>
     </nav>
     <div class="right">
       <span id="whoami" style="font-weight:700;color:#fff"></span><span id="updatedAt">—</span>
-      <button class="btn sm" id="btnTv">📺 TV Mode</button>
+      <button class="btn sm" id="btnTv">TV mode</button>
       <button class="btn sm" id="btnRefresh">Refresh</button>
       <button class="btn sm" id="btnLogout">Logout</button>
     </div>
@@ -535,11 +373,13 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   <main>
     <!-- TAB 1: LIVE MAP -->
     <section id="tab-live">
-      <div class="stats" id="liveStats"></div>
-      <div class="alerts" id="liveAlerts" hidden></div>
+      <div class="live-strip">
+        <div class="stats" id="liveStats"></div>
+        <div class="alerts" id="liveAlerts" hidden></div>
+      </div>
       <div class="live-grid">
         <div class="live-side">
-          <button class="sheet-handle" id="sheetHandle" aria-label="Gaadiyon ki list kholein / band karein"></button>
+          <button class="sheet-handle" id="sheetHandle" aria-label="Gaadiyon ki list kholein / band karein"><span>Gaadiyan</span><b id="sheetCount"></b><em class="chev" aria-hidden="true"></em></button>
           <input type="search" id="liveQ" placeholder="🔍 Gaadi / driver / party khojein">
           <div class="panel live-list" id="liveList">
             <div class="live-item muted">गाड़ियाँ लोड हो रही हैं… कृपया प्रतीक्षा करें</div>
@@ -547,18 +387,21 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
         </div>
         <div class="map-box">
           <div id="liveMap"></div>
+          <button type="button" class="side-open" id="btnSideOpen" aria-label="Gaadiyon ki list kholein">&#9776; Gaadiyan <b id="sideOpenCount"></b></button>
           <div class="map-brand-watermark">ATC Transport · Live Fleet</div>
           <div class="tvspot" id="tvSpot" hidden></div>
           <div class="map-tools">
             <button class="btn sm" id="btnFit">Sabhi gaadiyan dikhayein</button>
             <button class="btn sm" id="btnFullscreen">⛶ Full Screen</button>
           </div>
-          <div class="legend">
+          <details class="legend" id="liveLegend">
+            <summary>Rang ka matlab</summary>
             <div><i style="background:var(--c-run)"></i> Chal rahi hai</div>
             <div><i style="background:var(--c-park)"></i> Ruki hai (Parked)</div>
             <div><i style="background:var(--c-live)"></i> Live</div>
             <div><i style="background:var(--c-stale)"></i> Signal lost</div>
             <div><i style="background:var(--c-off)"></i> Location nahi</div>
+          </details>
           </div>
         </div>
       </div>
@@ -602,7 +445,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
           <label>Loading Map Link (Google Maps)<input name="loadingLink" placeholder="https://maps.app.goo.gl/... (Factory / Yard Pin)"></label>
 
           <label>Delivery City / Area *<input name="deliveryLocation" placeholder="jaise: Pune (ya Pending)" required></label>
-          <label>Delivery Map Link (Google Maps)<input name="deliveryLink" placeholder="https://maps.app.goo.gl/... (baad me bhi daal sakte hain)"></label>
+          <label>Delivery Map Link (ETA + auto-arrival ke liye)<input name="deliveryLink" placeholder="https://maps.app.goo.gl/... (baad me bhi daal sakte hain)"></label>
 
           <label>Material<input name="material" placeholder="Tomato, Steel, Cement, etc."></label>
           <label>Freight (₹)<input name="freight" inputmode="decimal" placeholder="Total Freight Amount"></label>
@@ -706,11 +549,11 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   </main>
 
   <nav class="bnav" aria-label="Menu">
-    <button data-tab="live" class="active"><span>🗺️</span>Live</button>
-    <button data-tab="fleet"><span>🛣️</span>Sabhi route</button>
-    <button data-tab="trips"><span>📋</span>Trips</button>
-    <button data-tab="new"><span>➕</span>New</button>
-    <button data-tab="history"><span>📈</span>History</button>
+    <button data-tab="live" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Live</button>
+    <button data-tab="fleet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>Sabhi route</button>
+    <button data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>Trips</button>
+    <button data-tab="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button>
+    <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>History</button>
   </nav>
   <footer style="text-align:center;padding:16px;color:#64748b;font-size:12px;border-top:1px solid #d9dfe3;margin-top:20px">
     ATC Allindia Transport Company · Software by <b>Tab Solution · Aftab Pathan</b> (+91 8329962703 · Aurangabad)
@@ -718,14 +561,17 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="common.js?v=3"></script>
 <script>
 (function () {
-  var s = document.querySelector('.live-side'), l = document.getElementById('liveList');
-  document.getElementById('sheetHandle').addEventListener('click', function () { s.classList.toggle('up'); });
-  document.getElementById('liveQ').addEventListener('focus', function () { s.classList.add('up'); });
-  l.addEventListener('click', function () { setTimeout(function () { s.classList.remove('up'); }, 150); });
+  var s = document.querySelector('.live-side'), l = document.getElementById('liveList'), tab = document.getElementById('tab-live');
+  function desk() { return window.matchMedia('(min-width:901px)').matches; }
+  // desktop: list panel band/khol (side-off) · mobile: neeche se swipe-up sheet
+  document.getElementById('sheetHandle').addEventListener('click', function () { if (desk()) tab.classList.add('side-off'); else s.classList.toggle('up'); });
+  document.getElementById('btnSideOpen').addEventListener('click', function () { tab.classList.remove('side-off'); });
+  document.getElementById('liveQ').addEventListener('focus', function () { if (!desk()) s.classList.add('up'); });
+  l.addEventListener('click', function () { if (!desk()) setTimeout(function () { s.classList.remove('up'); }, 150); });
 })();
 </script>
 <script>
@@ -733,8 +579,21 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   const U = window.TAB, cfg = U.cfg, esc = U.esc;
   const $ = function (id) { return document.getElementById(id); };
   const STALE_MS = (Number(cfg.STALE_AFTER_MIN) || 5) * 60000;
+  // smart alerts + ETA ki settings (config.js me badal sakte hain)
+  const OVERSPEED = Number(cfg.OVERSPEED_KMH) || 80;
+  const LONG_HALT_MS = (Number(cfg.LONG_HALT_MIN) || 60) * 60000;
+  const NIGHT_ON = cfg.NIGHT_ALERT !== false;
+  const NIGHT_FROM = cfg.NIGHT_FROM != null ? Number(cfg.NIGHT_FROM) : 23;
+  const NIGHT_TO = cfg.NIGHT_TO != null ? Number(cfg.NIGHT_TO) : 5;
+  const ETA_SPEED = Number(cfg.ETA_SPEED_KMH) || 45;
+  const ROAD_F = Number(cfg.ETA_ROAD_FACTOR) || 1.25;
+  const SNOOZE_MS = (Number(cfg.ALERT_SNOOZE_MIN) || 60) * 60000;
 
   const TILE_CLEAN = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  // Carto basemaps (OpenStreetMap data): saaf-suthra modern look, retina screen par sharp ({r})
+  const TILE_VOYAGER = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  const TILE_LIGHT = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  const TILE_DARK = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
   const TILE_STREETS = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
   const TILE_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   // Satellite par: road lines + highway number (Esri) aur gaon / shehar / sadak ke naam (OpenStreetMap data, Carto)
@@ -839,6 +698,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       'ATC Transport se aapka maal gaadi ' + t.vehicleNo + ' mein aa raha hai.\n' +
       'Route: ' + t.loadingLocation + ' -> ' + t.deliveryLocation + '\n' +
       'Status: ' + t.status + '\n' +
+      (function () { const e = etaInfo(t); return e && !e.arrived ? 'Anumanit pahunchne ka samay: ~' + etaClock(e.at) + ' (approx, ' + Math.round(e.km) + ' km baaki)\n' : e && e.arrived ? 'Gaadi aapki delivery location ke paas pahunch gayi hai.\n' : ''; })() +
       (hasLoc
         ? '\n📍 Gaadi ki taaza location' + (place ? ' (' + place + ')' : '') + ', ' + U.timeAgo(t.lastTime) + ':\n' +
           'https://www.google.com/maps?q=' + t.lastLat + ',' + t.lastLng + '\n'
@@ -860,9 +720,14 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   }
 
   // Server live speed nahi bhejta, isliye har refresh par position compare karke chalna/rukna pata karte hain.
-  const mv = {};
+  const mv = {}, spdHist = {};
   function updateMotion(t) {
     if (t.lastLat == null) return;
+    // chalte waqt ki speed ka average (ETA ke liye): 8 km/h se kam wali readings chhod dete hain
+    if (t.lastSpeed != null && t.lastSpeed >= 8) {
+      const sp = spdHist[t.tripId] || (spdHist[t.tripId] = { last: 0, a: [] });
+      if (sp.last !== t.lastTime) { sp.last = t.lastTime; sp.a.push(t.lastSpeed); if (sp.a.length > 12) sp.a.shift(); }
+    }
     let m = mv[t.tripId];
     if (!m) {
       mv[t.tripId] = { lat: t.lastLat, lng: t.lastLng, t: t.lastTime, seen: t.lastTime, state: 'unknown', since: t.lastTime, trail: [[t.lastLat, t.lastLng]] };
@@ -891,15 +756,55 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   }
   function stateText(t) {
     const s = vstate(t), m = mv[t.tripId];
-    if (s === 'run') return '🚛 Chal rahi hai';
-    if (s === 'park') return '🅿️ Ruki hai · ' + U.fmtDur(Date.now() - m.since);
-    if (s === 'live') return '● Live';
+    if (s === 'run') return 'Chal rahi hai';
+    if (s === 'park') return 'Ruki hai · ' + U.fmtDur(Date.now() - m.since);
+    if (s === 'live') return 'Live';
     if (s === 'stale') return 'Signal lost';
     if (t.status !== 'Delivered' && t.trackingState === 'Stopped') return 'Tracking band (admin)';
     return 'Location nahi aayi';
   }
   function stateBadge(t) {
     return '<span class="sbadge ' + vstate(t) + '">' + esc(stateText(t)) + '</span>';
+  }
+
+  /* ---------- ETA + baaki doori ----------
+     Seedhi doori x ETA_ROAD_FACTOR = sadak ki andaazi doori. Speed = gaadi ki chalte waqt ki taaza average
+     (nahi mili to ETA_SPEED_KMH), 25-65 km/h ke beech. Ye andaaza hai, Google Maps jaisa exact nahi. */
+  function etaDur(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' hr ' + (m % 60) + ' min';
+    return Math.floor(h / 24) + ' din ' + (h % 24) + ' hr';
+  }
+  function etaClock(ms) {
+    const d = new Date(ms), now = new Date();
+    const tm = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString('en-IN', { weekday: 'short' }) + ' ' + tm;
+  }
+  function etaInfo(t) {
+    if (t.status === 'Delivered' || t.lastLat == null || t.destLat == null) return null;
+    const city = t.destSource === 'city';
+    const straight = U.distKm(t.lastLat, t.lastLng, t.destLat, t.destLng);
+    const road = straight * ROAD_F;
+    if (t.arrivedAt || straight * 1000 <= (city ? 3000 : 500)) return { arrived: true, km: road, city: city };
+    const h = spdHist[t.tripId];
+    let spd = h && h.a.length ? h.a.reduce(function (x, y) { return x + y; }, 0) / h.a.length : ETA_SPEED;
+    spd = Math.max(25, Math.min(65, spd));
+    const ms = road / spd * 3600000;
+    return { arrived: false, km: road, ms: ms, at: Date.now() + ms, city: city };
+  }
+  function etaText(t) {
+    const e = etaInfo(t);
+    if (!e) return '';
+    if (e.arrived) return 'Delivery location par pahunch gayi';
+    return '~' + etaDur(e.ms) + ' · ' + Math.round(e.km) + ' km baaki · pahunchegi ~' + etaClock(e.at) + (e.city ? ' (shehar tak)' : '');
+  }
+  function etaHtml(t) {
+    const e = etaInfo(t);
+    if (!e) return '';
+    return '<div class="eta' + (e.arrived ? ' ok' : '') + '" title="Andaazi: seedhi doori x ' + ROAD_F + ' aur gaadi ki taaza speed par based">' +
+      (e.arrived ? '✅ ' : '🏁 ') + esc(etaText(t)) + '</div>';
   }
 
   function ctrlButtons(t) {
@@ -1032,11 +937,14 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   /* ---------- map base ---------- */
   /* ---------- Google-Maps jaisa ek "Layers" button ---------- */
   const TYPES = [
-    { id: 'osm',    label: 'Default',   sw: 'linear-gradient(118deg,#efece4 0 38%,#fff 38% 48%,#efece4 48% 66%,#f6d77a 66% 74%,#efece4 74%),#efece4' },
-    { id: 'street', label: 'Highway',   sw: 'linear-gradient(118deg,#e9e2d0 0 36%,#f7c948 36% 50%,#e9e2d0 50% 70%,#c3d6e6 70%),#e9e2d0' },
-    { id: 'sat',    label: 'Satellite', sw: 'radial-gradient(circle at 30% 35%,#7d9150,transparent 45%),radial-gradient(circle at 75% 70%,#4a5e3a,transparent 50%),#34452d' }
+    { id: 'voyager', label: 'Clean',     sw: 'linear-gradient(118deg,#f2efe9 0 36%,#fff 36% 46%,#f2efe9 46% 66%,#fbd98c 66% 74%,#cfe3f0 74%),#f2efe9' },
+    { id: 'light',   label: 'Light',     sw: 'linear-gradient(118deg,#f5f6f7 0 38%,#fff 38% 48%,#e9ecef 48% 70%,#d9dee2 70% 78%,#f5f6f7 78%),#f5f6f7' },
+    { id: 'dark',    label: 'Dark',      sw: 'linear-gradient(118deg,#1b2230 0 38%,#334155 38% 48%,#1b2230 48% 68%,#f2a900 68% 74%,#1b2230 74%),#1b2230' },
+    { id: 'osm',     label: 'Detail',    sw: 'linear-gradient(118deg,#efece4 0 38%,#fff 38% 48%,#efece4 48% 66%,#f6d77a 66% 74%,#efece4 74%),#efece4' },
+    { id: 'street',  label: 'Highway',   sw: 'linear-gradient(118deg,#e9e2d0 0 36%,#f7c948 36% 50%,#e9e2d0 50% 70%,#c3d6e6 70%),#e9e2d0' },
+    { id: 'sat',     label: 'Satellite', sw: 'radial-gradient(circle at 30% 35%,#7d9150,transparent 45%),radial-gradient(circle at 75% 70%,#4a5e3a,transparent 50%),#34452d' }
   ];
-  let baseId = 'osm', labelsOn = true, roadsOn = true;
+  let baseId = 'voyager', labelsOn = true, roadsOn = true;
   try {
     const sv = localStorage.getItem('tab_base'); if (sv && TYPES.some(function (x) { return x.id === sv; })) baseId = sv;
     if (localStorage.getItem('tab_labels') === '0') labelsOn = false;
@@ -1046,7 +954,19 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
 
   function buildBase() {
     const g = L.layerGroup();
-    if (baseId === 'osm') g.addLayer(L.tileLayer(TILE_CLEAN, { maxZoom: 19, attribution: '&copy; OpenStreetMap' }));
+    const CARTO_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    if (baseId === 'voyager' || baseId === 'light' || baseId === 'dark') {
+      const lay = L.tileLayer(baseId === 'voyager' ? TILE_VOYAGER : baseId === 'light' ? TILE_LIGHT : TILE_DARK,
+        { maxZoom: 20, subdomains: 'abcd', attribution: CARTO_ATTR, keepBuffer: 4 });
+      // Carto na chale (blocked / down) to apne aap OpenStreetMap par chale jao
+      let bad = 0;
+      lay.on('tileload', function () { bad = 0; });
+      lay.on('tileerror', function () {
+        if (++bad === 8) { baseId = 'osm'; refreshAllBases(); }
+      });
+      g.addLayer(lay);
+    }
+    else if (baseId === 'osm') g.addLayer(L.tileLayer(TILE_CLEAN, { maxZoom: 19, attribution: '&copy; OpenStreetMap' }));
     else if (baseId === 'street') g.addLayer(L.tileLayer(TILE_STREETS, { maxZoom: 19, attribution: '&copy; Esri' }));
     else {
       g.addLayer(L.tileLayer(TILE_SAT, { maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; Esri, Maxar' }));
@@ -1060,13 +980,14 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     reg.layer = buildBase().addTo(reg.map);
     const sat = baseId === 'sat';
     reg.map.getContainer().classList.toggle('is-sat', sat);
+    reg.map.getContainer().classList.toggle('is-dark', baseId === 'dark');
     if (!reg.root) return;
     reg.root.querySelectorAll('[data-type]').forEach(function (b) { b.classList.toggle('on', b.dataset.type === baseId); });
     reg.root.querySelector('.lyr-details').hidden = !sat;
     reg.root.querySelector('[data-det="labels"]').classList.toggle('on', labelsOn);
     reg.root.querySelector('[data-det="roads"]').classList.toggle('on', roadsOn);
     // button par "doosre" style ka thumbnail (Google Maps ki tarah)
-    const other = TYPES.find(function (x) { return x.id === (sat ? 'osm' : 'sat'); });
+    const other = TYPES.find(function (x) { return x.id === (sat ? 'voyager' : 'sat'); });
     reg.root.querySelector('.lyr-btn i').style.background = other.sw;
   }
   function refreshAllBases() { baseRegs.forEach(refreshBase); }
@@ -1131,28 +1052,109 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   }
 
   /* ---------- live vehicle marker ---------- */
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let selTrip = null;
+  const rootCss = getComputedStyle(document.documentElement);
+  function stateColor(s) { return (rootCss.getPropertyValue('--c-' + s) || '').trim() || '#16a34a'; }
+  function bearing(a, b) {
+    const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r);
+    const x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+  // Gaadi kis disha me ja rahi hai: pichhli do alag positions se
+  function heading(t) {
+    const tr = mv[t.tripId] && mv[t.tripId].trail;
+    if (!tr || tr.length < 2) return null;
+    const a = tr[tr.length - 2], b = tr[tr.length - 1];
+    return U.distKm(a[0], a[1], b[0], b[1]) > 0.02 ? bearing(a, b) : null;
+  }
   function pinIcon(t) {
-    const s = vstate(t);
-    const tag = s === 'park' ? '<span class="vm-tag">P</span>' : '';
+    const s = vstate(t), sel = t.tripId === selTrip;
+    const h = s === 'run' ? heading(t) : null;
+    const spd = (s === 'run' && t.lastSpeed != null && t.lastSpeed >= 5) ? Math.round(t.lastSpeed) : null;
+    const tag = (s === 'park' ? '<span class="vm-tag">P</span>' : '') + (spd != null ? '<div class="vm-spd">' + spd + ' km/h</div>' : '');
     return L.divIcon({
       className: 'vm-wrap',
-      html: '<div class="vm ' + s + '"><span class="vm-pulse"></span><div class="vm-circle">' + TRUCK_SVG + '</div>' + tag +
+      html: '<div class="vm ' + s + (sel ? ' sel' : '') + '"><span class="vm-pulse"></span>' +
+        (h != null ? '<span class="vm-dir" style="--h:' + Math.round(h) + 'deg"></span>' : '') +
+        '<div class="vm-circle">' + TRUCK_SVG + '</div>' + tag +
         '<div class="vm-plate">' + esc(t.vehicleNo) + '</div></div>',
-      iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -22]
+      iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -28]
     });
   }
 
+  // Marker ko nayi jagah par jhatke se nahi, halke se sarkaate hain
+  function glide(m, to) {
+    if (m.raf) { cancelAnimationFrame(m.raf); m.raf = null; }
+    const from = m.marker.getLatLng(), d = from.distanceTo(L.latLng(to));
+    if (!d || d > 40000 || reduceMotion || document.hidden) { m.marker.setLatLng(to); return; }
+    const t0 = performance.now(), dur = Math.min(2500, 700 + d * 1.5);
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      m.marker.setLatLng([from.lat + (to[0] - from.lat) * e, from.lng + (to[1] - from.lng) * e]);
+      m.raf = k < 1 ? requestAnimationFrame(step) : null;
+    })(t0);
+  }
+
+  // Side panel ke peeche na chhupe: gaadi ko dikhne wale hisse ke beech me laate hain
+  function panelShift() {
+    return (window.innerWidth > 900 && !document.body.classList.contains('tv') && !$('tab-live').classList.contains('side-off')) ? 182 : 0;
+  }
+  function focusVehicle(id, zoom) {
+    const m = liveMarkers[id];
+    if (!m) return false;
+    const ll = m.marker.getLatLng(), z = Math.max(liveMap.getZoom(), zoom || 14), off = panelShift();
+    // gaadi ko thoda neeche rakhte hain taaki upar popup card poora dikhe
+    const c = liveMap.unproject(liveMap.project(ll, z).subtract([off, Math.min(120, liveMap.getSize().y * 0.22)]), z);
+    const open = function () { if (!m.marker.isPopupOpen()) m.marker.openPopup(); };
+    if (reduceMotion) { liveMap.setView(c, z); open(); }
+    else {
+      liveMap.once('moveend', open);
+      liveMap.flyTo(c, z, { duration: .9 });
+      setTimeout(open, 1400);
+    }
+    return true;
+  }
+  window.ATC_hist = function (id) {
+    if (!trips.some(function (x) { return x.tripId === id; })) return;
+    showTab('history'); $('histSelect').value = id; loadHistory();
+  };
+
   function popupHtml(t) {
-    return '<div style="min-width:210px">' +
-      '<div style="font-weight:900;font-size:15px">' + esc(t.vehicleNo) + ' ' + stateBadge(t) + '</div>' +
-      '<div style="margin:4px 0">' + esc(t.driverName) + ' · ' + esc(t.driverMobile) + '</div>' +
-      '<div>📍 <b>' + esc(t.loadingLocation) + '</b> → <b>' + esc(t.deliveryLocation) + '</b></div>' +
-      '<div>Party: ' + esc(t.partyName) + '</div>' +
-      '<div>Status: ' + esc(t.status) + '</div>' +
-      (placeCached(t.lastLat, t.lastLng) ? '<div>📍 ' + esc(placeCached(t.lastLat, t.lastLng)) + '</div>' : '') +
-      '<div>Last ping: ' + esc(U.timeAgo(t.lastTime)) + '</div>' +
-      '<div>Accuracy: ' + (t.lastAcc != null ? '±' + esc(t.lastAcc) + ' m' : '—') + '</div>' +
-      '<div style="margin-top:6px"><a href="https://www.google.com/maps?q=' + t.lastLat + ',' + t.lastLng + '" target="_blank" rel="noopener">Google Maps mein kholein ↗</a></div></div>';
+    const pl = placeCached(t.lastLat, t.lastLng);
+    const mob = String(t.driverMobile || '').replace(/\D/g, '');
+    const live = vstate(t) !== 'stale' && vstate(t) !== 'off';
+    const cell = function (k, v) { return '<div><small>' + k + '</small><b>' + v + '</b></div>'; };
+    return '<div class="pp">' +
+      '<div class="pp-h"><span class="pp-plate">' + esc(t.vehicleNo) + '</span>' + stateBadge(t) + '</div>' +
+      '<div class="pp-b">' +
+        '<div class="pp-route"><span>' + esc(t.loadingLocation) + '</span><i>&rarr;</i><span>' + esc(t.deliveryLocation) + '</span></div>' +
+        etaHtml(t) +
+        '<div class="pp-grid">' +
+          cell('Driver', esc(t.driverName)) + cell('Party', esc(t.partyName)) +
+          cell('Speed', (t.lastSpeed != null && live) ? Math.round(t.lastSpeed) + ' km/h' : '—') +
+          cell('Last ping', esc(U.timeAgo(t.lastTime))) +
+        '</div>' +
+        (pl ? '<div class="pp-loc">📍 ' + esc(pl) + '</div>' : '') +
+      '</div>' +
+      '<div class="pp-act">' +
+        (mob ? '<a class="pp-btn" href="tel:+' + esc(mob) + '">📞 Call</a>' : '') +
+        '<a class="pp-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + t.lastLat + ',' + t.lastLng + '">🧭 Google Maps</a>' +
+        '<button type="button" class="pp-btn" onclick="window.ATC_hist(\'' + esc(t.tripId) + '\')">Route</button>' +
+      '</div></div>';
+  }
+
+  // Popup khulne par: gaadi se manzil tak dotted line + manzil ka pin
+  let destLayer = null;
+  function clearDest() { if (destLayer && liveMap) { liveMap.removeLayer(destLayer); } destLayer = null; }
+  function showDest(id) {
+    clearDest();
+    const t = trips.find(function (x) { return x.tripId === id; });
+    if (!t || t.destLat == null || t.lastLat == null || t.status === 'Delivered') return;
+    destLayer = L.layerGroup().addTo(liveMap);
+    L.polyline([[t.lastLat, t.lastLng], [t.destLat, t.destLng]], { color: '#f26a00', weight: 3, opacity: .9, dashArray: '6 9', interactive: false }).addTo(destLayer);
+    L.marker([t.destLat, t.destLng], { icon: flagIcon('end', 'D'), zIndexOffset: 400 })
+      .bindTooltip(esc(t.deliveryLocation) + (t.destSource === 'city' ? ' (shehar ka andaaza)' : ''), { direction: 'top', offset: [0, -30] }).addTo(destLayer);
   }
 
   function renderLive() {
@@ -1167,29 +1169,46 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       bounds.push(ll);
       let m = liveMarkers[t.tripId];
       if (!m) {
-        m = { marker: L.marker(ll, { icon: pinIcon(t), zIndexOffset: 500 }).addTo(liveMap), circle: null, trail: null };
-        m.marker.bindPopup(popupHtml(t));
+        m = { marker: L.marker(ll, { icon: pinIcon(t), zIndexOffset: 500 }).addTo(liveMap), circle: null, trail: null, raf: null };
+        const wide = window.innerWidth > 900;
+        m.marker.bindPopup(popupHtml(t), { className: 'pp-pop', minWidth: 270, maxWidth: 330, autoPanPaddingTopLeft: L.point(wide ? 390 : 16, 64), autoPanPaddingBottomRight: L.point(16, 24) });
+        m.marker.on('popupopen', function () {
+          selTrip = t.tripId; showDest(t.tripId);
+          const cur = trips.find(function (x) { return x.tripId === t.tripId; }) || t;
+          m.marker.setIcon(pinIcon(cur)); m.marker.setZIndexOffset(1500);
+        });
+        m.marker.on('popupclose', function () {
+          clearDest();
+          if (selTrip === t.tripId) selTrip = null;
+          const cur = trips.find(function (x) { return x.tripId === t.tripId; }) || t;
+          m.marker.setIcon(pinIcon(cur)); m.marker.setZIndexOffset(500);
+        });
         liveMarkers[t.tripId] = m;
       } else {
-        m.marker.setLatLng(ll);
+        glide(m, ll);
         m.marker.setIcon(pinIcon(t));
         m.marker.setPopupContent(popupHtml(t));
       }
       if (m.circle) { liveMap.removeLayer(m.circle); m.circle = null; }
       if (t.lastAcc != null && t.lastAcc <= 2000) {
-        m.circle = L.circle(ll, { radius: t.lastAcc, weight: 1, color: '#1f6feb', fillOpacity: 0.08, interactive: false }).addTo(liveMap);
+        m.circle = L.circle(ll, { radius: t.lastAcc, weight: 1, color: stateColor(vstate(t)), opacity: .5, fillColor: stateColor(vstate(t)), fillOpacity: 0.07, interactive: false }).addTo(liveMap);
       }
       // chhota trail (pichle ~40 positions)
       const trail = mv[t.tripId] && mv[t.tripId].trail;
       if (m.trail) { liveMap.removeLayer(m.trail); m.trail = null; }
       if (trail && trail.length > 1) {
-        m.trail = L.polyline(trail, { color: '#16a34a', weight: 4, opacity: .7, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(liveMap);
+        const col = stateColor(vstate(t)), o = { lineCap: 'round', lineJoin: 'round', interactive: false };
+        m.trail = L.featureGroup([
+          L.polyline(trail, Object.assign({ color: '#fff', weight: 8, opacity: .85 }, o)),
+          L.polyline(trail, Object.assign({ color: col, weight: 4.5, opacity: .95 }, o))
+        ]).addTo(liveMap);
       }
     });
 
     Object.keys(liveMarkers).forEach(function (id) {
       if (!seen[id]) {
         const m = liveMarkers[id];
+        if (m.raf) cancelAnimationFrame(m.raf);
         liveMap.removeLayer(m.marker);
         if (m.circle) liveMap.removeLayer(m.circle);
         if (m.trail) liveMap.removeLayer(m.trail);
@@ -1206,14 +1225,18 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       if (s === 'run') cnt.run++; else if (s === 'park') cnt.park++; else if (s === 'stale') cnt.stale++; else if (s === 'off') cnt.off++;
     });
     const liveOther = active.length - cnt.run - cnt.park - cnt.stale - cnt.off;
+    const alerts = computeAlerts(active);
     $('liveStats').innerHTML = [
-      ['Active gaadiyan', active.length, ''], ['🚛 Chal rahi', cnt.run, 'g'], ['🅿️ Ruki hui', cnt.park, 'b'],
-      ['● Live', liveOther, 'g'], ['Signal lost', cnt.stale, 'o'], ['Location nahi', cnt.off, 'r']
+      ['Active gaadiyan', active.length, ''], ['Chal rahi', cnt.run, 'g'], ['Ruki hui', cnt.park, 'b'],
+      ['Live', liveOther, 'g'], ['Signal lost', cnt.stale, 'o'], ['Location nahi', cnt.off, 'r'],
+      ['Alerts', alerts.length, alerts.length ? 'r al' : 'al']
     ].map(function (s) {
       return '<div class="panel stat ' + s[2] + '"><div class="v">' + s[1] + '</div><div class="k">' + esc(s[0]) + '</div></div>';
     }).join('');
 
-    renderAlerts(active);
+    renderAlerts(alerts);
+    $('sheetCount').textContent = active.length + ' gaadi';
+    $('sideOpenCount').textContent = active.length;
 
     const list = $('liveList');
     if (!active.length) {
@@ -1231,16 +1254,17 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     list.innerHTML = shown.map(function (t) {
       const s = vstate(t);
       const pc = placeCached(t.lastLat, t.lastLng);
-      return '<div class="vcard ' + s + '" data-trip="' + esc(t.tripId) + '">' +
+      return '<div class="vcard ' + s + (t.tripId === openCard ? ' open' : '') + '" data-trip="' + esc(t.tripId) + '">' +
         '<div class="top"><span class="plate">' + esc(t.vehicleNo) + '</span>' + stateBadge(t) + '</div>' +
         '<div class="route">' + esc(t.loadingLocation) + ' → ' + esc(t.deliveryLocation) + '</div>' +
-        '<div class="where" data-where="' + esc(t.tripId) + '">' + (pc ? '📍 ' + esc(pc) : '') + '</div>' +
-        '<div class="meta"><span>👤 ' + esc(t.driverName) + '</span><span>🏢 ' + esc(t.partyName) + '</span></div>' +
-        '<div class="meta" style="margin-top:3px"><span>' + statusBadge(t.status) + '</span><span>🕒 ' + esc(U.timeAgo(t.lastTime)) + '</span>' +
-        (t.lastAcc != null ? '<span>±' + esc(t.lastAcc) + ' m</span>' : '') + '</div>' +
+        '<div class="where" data-where="' + esc(t.tripId) + '">' + (pc ? esc(pc) : '') + '</div>' +
+        etaHtml(t) +
+        '<div class="meta"><span>' + esc(t.driverName) + '</span><span>' + esc(t.partyName) + '</span></div>' +
+        '<div class="meta" style="margin-top:3px"><span>' + statusBadge(t.status) + '</span><span>' + esc(U.timeAgo(t.lastTime)) + '</span>' +
+        (t.lastSpeed != null && vstate(t) !== 'stale' ? '<span>' + Math.round(t.lastSpeed) + ' km/h</span>' : '') + '</div>' +
         '<div class="acts">' + ctrlButtons(t) +
-        '<button class="btn sm" data-act="hist">📈 Route</button>' +
-        '<button class="btn sm purple" data-act="waparty" title="Party ko gaadi ki location WhatsApp par bhejein">📍 WhatsApp</button></div></div>';
+        '<button class="btn sm" data-act="hist">Route</button>' +
+        '<button class="btn sm purple" data-act="waparty" title="Party ko gaadi ki location WhatsApp par bhejein">WhatsApp party</button></div></div>';
     }).join('');
 
     // jin gaadiyon ka jagah ka naam abhi save nahi hai, wo ek-ek karke (1/sec) laate hain
@@ -1249,44 +1273,109 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       placeName(t.lastLat, t.lastLng).then(function (name) {
         if (!name) return;
         const el = list.querySelector('[data-where="' + t.tripId + '"]');
-        if (el) el.textContent = '📍 ' + name;
+        if (el) el.textContent = name;
       });
     });
   }
 
-  /* ---------- alerts: signal lost / driver ne link open nahi kiya ---------- */
+  /* ---------- smart alerts ----------
+     Pahunch gayi (auto-arrival) · Overspeed · Lamba halt · Raat ko chalna · Signal lost · Driver ne link open nahi kiya
+     Har alert ke X se 1 ghante ke liye band kar sakte hain (SNOOZE). */
   const ALERT_STALE_MS = 15 * 60000, ALERT_NOLINK_MS = 30 * 60000;
-  function renderAlerts(active) {
-    const items = [];
+  let snooze = {};
+  try { snooze = JSON.parse(localStorage.getItem('tab_snooze') || '{}') || {}; } catch (e) { snooze = {}; }
+  function nightNow() {
+    const h = new Date().getHours();
+    return NIGHT_FROM > NIGHT_TO ? (h >= NIGHT_FROM || h < NIGHT_TO) : (h >= NIGHT_FROM && h < NIGHT_TO);
+  }
+  function computeAlerts(active) {
+    const out = [], now = Date.now(), day = new Date().toDateString(), night = [];
     active.forEach(function (t) {
       if (t.trackingState === 'Stopped') return;
-      if (t.lastLat != null && t.lastTime && Date.now() - t.lastTime > ALERT_STALE_MS) {
-        items.push({ id: t.tripId, cls: '', txt: '⚠️ ' + t.vehicleNo + ' ka signal ' + U.fmtDur(Date.now() - t.lastTime) + ' se nahi aaya' });
-      } else if (t.lastLat == null && t.status === 'Loading' && t.createdAt && Date.now() - t.createdAt > ALERT_NOLINK_MS) {
-        items.push({ id: t.tripId, cls: 'bad', txt: '🔗 ' + t.vehicleNo + ' ke driver ne link open / Allow nahi kiya (' + U.fmtDur(Date.now() - t.createdAt) + ' se)' });
+      const id = t.tripId, v = t.vehicleNo, fresh = freshness(t) === 'fresh';
+      const pl = placeCached(t.lastLat, t.lastLng);
+      if (t.arrivedAt) {
+        out.push({ key: 'arr:' + id, id: id, sev: 'ok', ord: 1, act: 'complete',
+          txt: v + ' ' + esc0(t.deliveryLocation) + ' par pahunch gayi (' + U.timeAgo(t.arrivedAt) + '). Delivered karein?' });
+      }
+      if (fresh && t.lastSpeed != null && t.lastSpeed > OVERSPEED && now - t.lastTime < 180000) {
+        out.push({ key: 'spd:' + id, id: id, sev: 'bad', ord: 0, txt: v + ' overspeed: ' + Math.round(t.lastSpeed) + ' km/h (limit ' + OVERSPEED + ')' });
+      }
+      if (fresh && !t.arrivedAt && t.status === 'In Transit' && t.stillSince && now - t.stillSince >= LONG_HALT_MS) {
+        out.push({ key: 'halt:' + id + ':' + t.stillSince, id: id, sev: 'warn', ord: 2,
+          txt: v + ' ' + U.fmtDur(Math.floor((now - t.stillSince) / 60000) * 60000) + ' se ek hi jagah ruki hai' + (pl ? ' (' + pl + ')' : '') });
+      }
+      if (NIGHT_ON && fresh && nightNow() && (vstate(t) === 'run' || (t.lastSpeed != null && t.lastSpeed > 15))) {
+        night.push(t);
+      }
+      if (t.lastLat != null && t.lastTime && now - t.lastTime > ALERT_STALE_MS) {
+        out.push({ key: 'lost:' + id, id: id, sev: 'warn', ord: 2, txt: v + ' ka signal ' + U.fmtDur(now - t.lastTime) + ' se nahi aaya' });
+      } else if (t.lastLat == null && t.status === 'Loading' && t.createdAt && now - t.createdAt > ALERT_NOLINK_MS) {
+        out.push({ key: 'link:' + id, id: id, sev: 'bad', ord: 0, txt: v + ' ke driver ne link open / Allow nahi kiya (' + U.fmtDur(now - t.createdAt) + ' se)' });
       }
     });
+    if (night.length) {
+      out.push({ key: 'night:' + day, id: night[0].tripId, sev: 'info', ord: 3,
+        txt: night.length === 1 ? night[0].vehicleNo + ' raat me chal rahi hai (driver ki thakaan ka dhyan rakhein)'
+          : night.length + ' gaadiyan raat me chal rahi hain: ' + night.map(function (x) { return x.vehicleNo; }).join(', ') });
+    }
+    return out.filter(function (a) { return !(snooze[a.key] > now); }).sort(function (a, b) { return a.ord - b.ord; });
+  }
+  function esc0(s) { return String(s == null ? '' : s); }   // txt baad me esc() hota hai
+  const alertSeen = {};
+  let alertsOpen = false;
+  let openCard = null;
+  let alertsReady = false;
+  function renderAlerts(items) {
+    const fresh = items.filter(function (a) { return !alertSeen[a.key]; });
+    items.forEach(function (a) { alertSeen[a.key] = 1; });
+    if (alertsReady && fresh.length) {
+      toast('⚠ ' + fresh[0].txt + (fresh.length > 1 ? '  (+' + (fresh.length - 1) + ' aur)' : ''), fresh[0].sev === 'bad');
+      if (tvOn && $('tvSnd').checked) tvBeep();
+    }
+    alertsReady = true;
     const el = $('liveAlerts');
     el.hidden = !items.length;
-    el.innerHTML = items.map(function (i) {
-      return '<button type="button" class="alert-chip ' + i.cls + '" data-trip="' + esc(i.id) + '">' + esc(i.txt) + '</button>';
-    }).join('');
+    const ico = { bad: '🚨', warn: '⚠️', ok: '✅', info: '🌙' };
+    const hasBad = items.some(function (a) { return a.sev === 'bad'; });
+    el.className = 'alerts' + (alertsOpen ? ' open' : '') + (hasBad ? '' : ' mild');
+    el.innerHTML = '<button type="button" class="bell" data-bell="1" aria-expanded="' + alertsOpen + '">🔔 <span>Alerts</span> <b>' + items.length + '</b></button>' +
+      '<div class="alert-list">' + items.map(function (a) {
+        return '<div class="alert-chip ' + a.sev + '" role="button" tabindex="0" data-trip="' + esc(a.id) + '" data-key="' + esc(a.key) + '" data-act="' + esc(a.act || '') + '">' +
+          '<span class="atx">' + ico[a.sev] + ' ' + esc(a.txt) + '</span>' +
+          '<button type="button" class="ax" data-snooze="1" aria-label="Is alert ko ' + (SNOOZE_MS / 60000) + ' min ke liye band karein" title="' + (SNOOZE_MS / 60000) + ' min ke liye band karein">✕</button></div>';
+      }).join('') + '</div>';
   }
-  $('liveAlerts').addEventListener('click', function (e) {
+  function onAlertClick(e) {
+    if (e.target.closest('[data-bell]')) { alertsOpen = !alertsOpen; $('liveAlerts').classList.toggle('open', alertsOpen); return; }
     const b = e.target.closest('.alert-chip');
     if (!b) return;
-    const m = liveMarkers[b.dataset.trip];
-    if (!m) { toast('Is gaadi ki location abhi nahi aayi. Driver ko link dobara bhejein.', true); return; }
-    liveMap.setView(m.marker.getLatLng(), Math.max(liveMap.getZoom(), 14));
-    m.marker.openPopup();
+    if (e.target.closest('[data-snooze]')) {
+      snooze[b.dataset.key] = Date.now() + SNOOZE_MS;
+      try { localStorage.setItem('tab_snooze', JSON.stringify(snooze)); } catch (x) { }
+      renderLive();
+      return;
+    }
+    alertsOpen = false; $('liveAlerts').classList.remove('open');
+    const t = trips.find(function (x) { return x.tripId === b.dataset.trip; });
+    if (b.dataset.act === 'complete' && t) { doControl(t, 'complete'); return; }
+    if (!focusVehicle(b.dataset.trip, 14)) toast('Is gaadi ki location abhi nahi aayi. Driver ko link dobara bhejein.', true);
+  }
+  $('liveAlerts').addEventListener('click', onAlertClick);
+  document.addEventListener('click', function (e) {
+    if (alertsOpen && !e.target.closest('#liveAlerts')) { alertsOpen = false; $('liveAlerts').classList.remove('open'); }
   });
+  $('liveAlerts').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList.contains('alert-chip')) onAlertClick(e); });
   $('liveQ').addEventListener('input', function () { if (trips.length) renderLive(); });
 
   function fitAll() {
     const pts = Object.keys(liveMarkers).map(function (id) { return liveMarkers[id].marker.getLatLng(); });
     if (!pts.length) { toast('Abhi kisi gaadi ki location nahi aayi.'); return; }
     if (pts.length === 1) liveMap.setView(pts[0], 14);
-    else liveMap.fitBounds(L.latLngBounds(pts), { padding: [60, 60] });
+    else {
+      const panelW = (window.innerWidth > 900 && !document.body.classList.contains('tv') && !$('tab-live').classList.contains('side-off')) ? 380 : 60;
+      liveMap.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [panelW, 60], paddingBottomRight: [60, 60] });
+    }
   }
   $('btnFit').addEventListener('click', fitAll);
 
@@ -1333,10 +1422,11 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       else doControl(tt, cb.dataset.act);
       return;
     }
-    const m = liveMarkers[el.dataset.trip];
-    if (!m) { toast('Is gaadi ki location abhi nahi aayi.'); return; }
-    liveMap.setView(m.marker.getLatLng(), Math.max(liveMap.getZoom(), 14));
-    m.marker.openPopup();
+    const wasOpen = el.classList.contains('open');
+    $('liveList').querySelectorAll('.vcard.open').forEach(function (x) { x.classList.remove('open'); });
+    openCard = wasOpen ? null : el.dataset.trip;
+    if (!wasOpen) el.classList.add('open');
+    if (!focusVehicle(el.dataset.trip, 14)) toast('Is gaadi ki location abhi nahi aayi.');
   });
 
   /* ---------- trips table ---------- */
@@ -1365,10 +1455,10 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       }).join('');
       return '<tr data-trip="' + esc(t.tripId) + '">' +
         '<td data-l="Trip"><b>' + esc(t.tripId) + '</b><div class="small muted">' + esc(U.fmtDT(t.createdAt)) + '</div></td>' +
-        '<td data-l="Gaadi / Driver"><b>' + esc(t.vehicleNo) + '</b><div>' + esc(t.driverName) + '</div><div class="small muted">' + esc(t.driverMobile) + '</div></td>' +
+        '<td data-l="Gaadi / Driver"><span class="plate">' + esc(t.vehicleNo) + '</span><div>' + esc(t.driverName) + '</div><div class="small muted">' + esc(t.driverMobile) + '</div></td>' +
         '<td data-l="Party">' + esc(t.partyName) + '<div class="small muted">' + esc(t.material || '') + '</div></td>' +
         '<td data-l="Route">' + esc(t.loadingLocation) + '<br>→ ' + esc(t.deliveryLocation) +
-        (t.deliveryLink ? ' <span title="Google Maps Link Added">📍</span>' : '') + '</td>' +
+        (t.deliveryLink ? ' <span title="Google Maps Link Added">📍</span>' : '') + etaHtml(t) + '</td>' +
         '<td data-l="Status"><select data-act="status">' + opts + '</select></td>' +
         '<td data-l="Tracking">' + stateBadge(t) + '<div class="small muted">' + esc(U.timeAgo(t.lastTime)) + '</div></td>' +
         '<td><div class="actions">' +
@@ -1397,9 +1487,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     else if (act === 'waparty') sendPartyWA(t);
     else if (act === 'map') {
       showTab('live');
-      const m = liveMarkers[t.tripId];
-      if (m) { liveMap.setView(m.marker.getLatLng(), 15); m.marker.openPopup(); }
-      else toast('Is gaadi ki location abhi nahi aayi.');
+      if (!focusVehicle(t.tripId, 15)) toast('Is gaadi ki location abhi nahi aayi.');
     } else if (act === 'hist') {
       showTab('history');
       $('histSelect').value = t.tripId;
@@ -1407,7 +1495,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     } else if (act === 'edit') {
       const newLoc = prompt(t.vehicleNo + ' ka Unloading (Delivery) City / Godown name:', t.deliveryLocation || '');
       if (newLoc === null) return;
-      const newLink = prompt('Delivery ka Google Maps Link daalein (ya khali chhodein):', t.deliveryLink || '');
+      const newLink = prompt('Delivery ka Google Maps Link daalein. Sahi ETA aur auto-arrival ke liye zaroori hai (khali = sirf shehar ke naam se andaaza):', t.deliveryLink || '');
       try {
         const r = await call('updateTrip', {
           tripId: t.tripId,
@@ -1415,7 +1503,9 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
           deliveryLink: (newLink || '').trim()
         });
         if (!r.ok) throw new Error(r.message || 'Update nahi hua.');
-        toast('Delivery Location & Map Link update ho gaya ✓');
+        toast(r.trip && r.trip.destLat != null
+          ? (r.trip.destSource === 'link' ? 'Delivery location update ✓ — ETA aur auto-arrival chalu' : 'Delivery update ✓ — sirf shehar ka andaaza mila. Pakke ETA ke liye Google Maps link daalein')
+          : 'Delivery update ho gayi, par map location nahi mili — ETA nahi dikhega. Google Maps link daalein', !(r.trip && r.trip.destLat != null));
         loadTrips(true);
       } catch (err) { toast(err.message, true); }
     }
@@ -1446,7 +1536,10 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
       const r = await call('createTrip', { trip: trip });
       if (!r.ok) throw new Error(r.message || 'Trip create nahi hui.');
       lastCreated = r.trip;
-      $('createdInfo').textContent = r.trip.tripId + ' · ' + r.trip.vehicleNo + ' · ' + r.trip.driverName;
+      $('createdInfo').textContent = r.trip.tripId + ' · ' + r.trip.vehicleNo + ' · ' + r.trip.driverName + ' · ' +
+        (r.trip.destSource === 'link' ? 'Delivery map location mil gayi ✓ (ETA + auto-arrival chalu)'
+          : r.trip.destSource === 'city' ? 'Sirf shehar ka andaaza mila. Pakke ETA/auto-arrival ke liye baad me "Edit Route" me Google Maps link daalein'
+          : '⚠ Delivery ki map location nahi mili, ETA nahi dikhega. "Edit Route" me Google Maps link daalein');
       $('createdLink').textContent = trackUrl(r.trip.token);
       $('createdBox').hidden = false;
       e.target.reset();
@@ -1700,7 +1793,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     return L.divIcon({
       className: 'vm-wrap',
       html: '<div class="vm run"><span class="vm-pulse"></span><div class="vm-circle">' + TRUCK_SVG + '</div></div>',
-      iconSize: [40, 40], iconAnchor: [20, 20]
+      iconSize: [44, 44], iconAnchor: [22, 22]
     });
   }
 
@@ -1867,8 +1960,8 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     const stats = [
       ['Kul doori', H.dist.toFixed(1) + ' km', 'b'],
       ['Kul samay', U.fmtDur(H.span), ''],
-      ['🚛 Chalne ka samay', U.fmtDur(H.runMs), 'g'],
-      ['🅿️ Rukne ka samay', U.fmtDur(H.haltMs), 'o'],
+      ['Chalne ka samay', U.fmtDur(H.runMs), 'g'],
+      ['Rukne ka samay', U.fmtDur(H.haltMs), 'o'],
       ['Halts', String(H.halts.length), 'o'],
       ['Avg speed (chalte waqt)', H.avg != null ? H.avg.toFixed(0) + ' km/h' : '—', 'g'],
       ['Max speed', H.maxSpeed != null ? Math.round(H.maxSpeed) + ' km/h' : '—', 'r'],
@@ -1949,7 +2042,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     ev.push({ t: H.path[0].t, kind: 'start', pl: 's', title: 'Start', sub: U.fmtDT(H.path[0].t), chips: [] });
     H.segs.forEach(function (s, i) {
       ev.push({
-        t: s.start, kind: 'run', ref: i, title: '🚛 Chali (Running)',
+        t: s.start, kind: 'run', ref: i, title: 'Chali (Running)',
         sub: fmtShort(s.start) + ' → ' + fmtShort(s.end),
         chips: [U.fmtDur(s.end - s.start), s.dist.toFixed(1) + ' km', (s.end > s.start ? (s.dist / ((s.end - s.start) / 3600000)).toFixed(0) : 0) + ' km/h avg']
       });
@@ -2059,6 +2152,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
   }
   function setTv(on) {
     tvOn = on; document.body.classList.toggle('tv', on);
+    const lg = $('liveLegend'); if (lg) lg.open = on;
     try {
       localStorage.setItem('tab_tv', on ? '1' : '0');
       if (on) { localStorage.setItem('tab_tv_session', session); localStorage.setItem('tab_tv_user', adminUser); }
@@ -2159,7 +2253,7 @@ body.tv .map-box.tvfs .legend, body.tv .map-box.tvfs .tvspot { bottom: 76px; }
     liveMap.flyTo([t.lastLat, t.lastLng], 12, { duration: 1.6 });
     box.innerHTML = '<div class="pl">' + esc(t.vehicleNo) + '</div><div>' + esc(stateText(t)) + '</div><div>👤 ' + esc(t.driverName) +
       '</div><div>🏢 ' + esc(t.partyName) + '</div><div>📍 ' + esc(t.loadingLocation) + ' → ' + esc(t.deliveryLocation) +
-      '</div><small>Last ping: ' + esc(U.timeAgo(t.lastTime)) + '</small>';
+      '</div>' + (etaText(t) ? '<div>🏁 ' + esc(etaText(t)) + '</div>' : '') + '<small>Last ping: ' + esc(U.timeAgo(t.lastTime)) + '</small>';
     box.hidden = false;
   }
   setInterval(tvTick, 5000); setInterval(tvSpot, 12000);
